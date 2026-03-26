@@ -1,0 +1,15 @@
+{
+  "name": "Kubernetes Infrastructure Dev",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {},
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers-contrib/features/postgres-client:1": {}
+  },
+  "mounts": [
+    "source=${localEnv:USERPROFILE}/.kube,target=/home/vscode/.kube,type=bind,consistency=cached",
+    "source=${localEnv:USERPROFILE}/.minikube,target=/home/vscode/.minikube,type=bind,consistency=cached"
+  ],
+  "postCreateCommand": "kubectl version --client",
+  "remoteUser": "vscode"
+}

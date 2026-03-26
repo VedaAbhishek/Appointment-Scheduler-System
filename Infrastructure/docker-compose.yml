@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - microservices_net
+
+  config-server:
+    image: yourdockerhub/config-server:latest
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    environment:
+      SPRING_PROFILES_ACTIVE: native
+      SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: /config-repo
+    volumes:
+      - ./config-repo:/config-repo
+    networks:
+      - microservices_net
+    depends_on:
+      - postgres
+
+  user-service:
+    image: yourdockerhub/user-service:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - config-server
+      - postgres
+    networks:
+      - microservices_net
+
+  appointment-service:
+    image: yourdockerhub/appointment-service:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - config-server
+      - postgres
+    networks:
+      - microservices_net
+
+  scheduling-service:
+    image: yourdockerhub/scheduling-service:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - config-server
+      - postgres
+      - appointment-service
+      - group-service
+    networks:
+      - microservices_net
+
+  group-service:
+    image: yourdockerhub/group-service:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - config-server
+      - postgres
+    networks:
+      - microservices_net
+
+  notification-service:
+    image: yourdockerhub/notification-service:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - config-server
+      - postgres
+    networks:
+      - microservices_net
+
+volumes:
+  pgdata:
+
+networks:
+  microservices_net:
+
+postgres:
+  image: postgres:16
+  volumes:
+    - ./postgres:/docker-entrypoint-initdb.d

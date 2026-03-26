@@ -1,0 +1,267 @@
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding: 16px;
+  
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    color: #1976d2;
+  }
+}
+
+
+.section-container {
+  margin-bottom: 48px;
+  
+  &:last-child {
+    margin-bottom: 24px;
+  }
+}
+
+.section-header {
+  padding: 0 16px 16px 16px;
+  border-bottom: 2px solid #e0e0e0;
+  margin-bottom: 24px;
+  
+  .section-title {
+    font-size: 28px;
+    font-weight: 600;
+    color: #1976d2;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    
+    &::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 28px;
+      background-color: #1976d2;
+      margin-right: 12px;
+      border-radius: 2px;
+    }
+  }
+  
+  .section-subtitle {
+    font-size: 14px;
+    color: #666;
+    margin: 0;
+    padding-left: 16px;
+  }
+}
+
+
+mat-accordion {
+  display: block;
+  margin: 0 16px;
+}
+
+.instructors-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.example-card {
+  max-width: 400px;
+  min-width: 300px;
+  flex: 1 1 calc(33.333% - 16px);
+  transition: all 0.3s ease;
+  
+  mat-card-content {
+    p {
+      line-height: 1.8;
+      margin: 8px 0;
+      
+      strong {
+        font-weight: 600;
+        color: rgba(0, 0, 0, 0.87);
+      }
+    }
+  }
+}
+
+
+.available-card {
+  border-left: 4px solid #2196f3;
+  background-color: #e3f2fd;
+  
+  &:hover {
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+    transform: translateY(-2px);
+  }
+}
+
+
+.booked-card {
+  border-left: 4px solid #4caf50;
+  background-color: #f1f8f4;
+  
+  &:hover {
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+    transform: translateY(-2px);
+  }
+}
+
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  
+  &.available {
+    background-color: #2196f3;
+    color: white;
+  }
+  
+  &.booked {
+    background-color: #4caf50;
+    color: white;
+  }
+}
+
+.example-header-image {
+  background-image: url('https://material.angular.io/assets/img/examples/shiba1.jpg');
+  background-size: cover;
+}
+
+.loading-container,
+.error-container,
+.no-data-container {
+  padding: 24px;
+  text-align: center;
+}
+
+.error-message {
+  color: #f44336;
+  margin-bottom: 16px;
+}
+
+mat-card-actions {
+  padding: 8px 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.group-members-section {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #e0e0e0;
+
+  .show-members-btn {
+    width: 100%;
+    justify-content: center;
+    font-weight: 500;
+
+    .member-count-badge {
+      margin-left: 6px;
+      padding: 2px 6px;
+      background-color: #1976d2;
+      color: white;
+      border-radius: 10px;
+      font-size: 11px;
+    }
+  }
+}
+
+.loading-members {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+
+.members-list {
+  margin-top: 12px;
+  padding: 12px;
+  background-color: #f5f5f5;
+  border-radius: 6px;
+
+  .member-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background-color: white;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    border-left: 3px solid #4caf50;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .member-number {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      background-color: #1976d2;
+      color: white;
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: #666;
+    }
+
+    .member-name {
+      font-weight: 500;
+      color: #333;
+      font-size: 14px;
+    }
+  }
+
+  .no-members {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    color: #999;
+    font-style: italic;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+@media (max-width: 1200px) {
+  .example-card {
+    flex: 1 1 calc(50% - 16px);
+  }
+}
+
+@media (max-width: 768px) {
+  .example-card {
+    flex: 1 1 100%;
+  }
+  
+  .section-header {
+    .section-title {
+      font-size: 24px;
+    }
+  }
+  
+  .page-header {
+    h1 {
+      font-size: 24px;
+    }
+  }
+}

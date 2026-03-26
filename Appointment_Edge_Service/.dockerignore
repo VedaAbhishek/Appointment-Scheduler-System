@@ -1,0 +1,24 @@
+# Exclude git and editor files
+.git
+.gitignore
+**/.vscode
+**/.idea
+
+# Gradle caches and build outputs
+.gradle
+build/
+bin/
+out/
+
+# Logs and temp
+*.log
+**/tmp
+
+# Docker artifacts
+Dockerfile*
+
+# Node modules (if any)
+node_modules/
+
+# MacOS cruft
+.DS_Store

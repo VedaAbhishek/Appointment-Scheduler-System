@@ -1,0 +1,32 @@
+<mat-toolbar color="primary" *ngIf="showToolbar">
+  <span>{{ title }}</span>
+  
+  <span class="spacer"></span>
+  
+  <span class="role-indicator">
+    <mat-icon>badge</mat-icon>
+    {{ getRoleName() }}
+  </span>
+  
+  <span class="spacer"></span>
+  
+  <button mat-button [matMenuTriggerFor]="menu">
+    <mat-icon>account_circle</mat-icon>
+    {{ getFullName() }}
+  </button>
+  
+  <mat-menu #menu="matMenu">
+    <div class="user-info">
+      <p><strong>{{ getFullName() }}</strong></p>
+      <p>{{ currentUser?.email }}</p>
+      <p class="role-badge">{{ getRoleName() }}</p>
+    </div>
+    <mat-divider></mat-divider>
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Logout</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>
+
+<router-outlet></router-outlet>

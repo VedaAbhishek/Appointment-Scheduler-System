@@ -1,0 +1,410 @@
+<div class="page-container">
+  <div class="navigation-bar">
+    <h1 class="page-title">
+      <mat-icon>event</mat-icon>
+      Appointment Scheduler
+    </h1>
+    <div class="nav-buttons">
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="openProfessorSelectionDialog()"
+        class="nav-button">
+        <mat-icon>person_add</mat-icon>
+        Add a New Professor
+      </button>
+      <button
+        mat-raised-button
+        color="accent"
+        (click)="goToGroupManagement()"
+        class="nav-button">
+        <mat-icon>groups</mat-icon>
+        Join Group Slots
+      </button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <mat-icon>school</mat-icon>
+        <h2>Professor Selection</h2>
+      </div>
+      <p class="section-subtitle">Choose your instructor to view available appointment slots</p>
+    </div>
+
+    <div class="section-content">
+      <div *ngIf="loadingInstructors" class="loading-container">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading instructors...</p>
+      </div>
+
+      <div *ngIf="!loadingInstructors" class="cards-grid">
+        <mat-card 
+          *ngFor="let instructor of instructors"
+          class="instructor-card" 
+          [class.selected]="selectedInstructor?.userId === instructor.userId"
+          appearance="outlined">
+          <mat-card-header>
+            <div mat-card-avatar class="instructor-avatar">
+              <mat-icon>account_circle</mat-icon>
+            </div>
+            <mat-card-title>{{ getInstructorFullName(instructor) }}</mat-card-title>
+            <mat-card-subtitle>{{ instructor.email }}</mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-actions>
+            <button 
+              mat-raised-button 
+              [color]="selectedInstructor?.userId === instructor.userId ? 'accent' : 'primary'"
+              (click)="selectInstructor(instructor)">
+              <mat-icon>{{ selectedInstructor?.userId === instructor.userId ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              {{ selectedInstructor?.userId === instructor.userId ? 'Selected' : 'Select' }}
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+
+      <div *ngIf="!loadingInstructors && instructors.length === 0" class="no-data-container">
+        <mat-icon>info</mat-icon>
+        <p>No instructors available at the moment.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" *ngIf="selectedInstructor">
+    <div class="section-header">
+      <div class="section-title">
+        <mat-icon>event_available</mat-icon>
+        <h2>Appointment Availability</h2>
+      </div>
+      <p class="section-subtitle">
+        Available slots for <strong>{{ getInstructorFullName(selectedInstructor) }}</strong>
+      </p>
+    </div>
+
+    <div class="section-content">
+      <div class="subsection">
+        <div class="subsection-header">
+          <mat-icon>person</mat-icon>
+          <h3>Individual Appointments</h3>
+          <span class="count-badge">{{ availableIndividualAppointments.length }}</span>
+        </div>
+
+        <div *ngIf="loadingIndividual" class="loading-container">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Loading appointments...</p>
+        </div>
+
+        <div *ngIf="!loadingIndividual && availableIndividualAppointments.length === 0" class="no-data-container">
+          <mat-icon>event_busy</mat-icon>
+          <p>No individual appointment slots available.</p>
+        </div>
+
+        <div *ngIf="!loadingIndividual && availableIndividualAppointments.length > 0" class="cards-grid">
+          <mat-card 
+            *ngFor="let appointment of availableIndividualAppointments"
+            class="appointment-card available-card" 
+            appearance="outlined">
+            <mat-card-header>
+              <mat-card-title>
+                <mat-icon>description</mat-icon>
+                {{ appointment.description || 'Individual Appointment' }}
+              </mat-card-title>
+              <mat-card-subtitle>
+                {{ formatFullDate(appointment.appointmentDate) }}
+              </mat-card-subtitle>
+            </mat-card-header>
+            
+            <mat-card-content>
+              <div class="appointment-details">
+                <div class="detail-row">
+                  <mat-icon>schedule</mat-icon>
+                  <span>{{ formatTime(appointment.startTime) }} - {{ formatTime(appointment.endTime) }}</span>
+                </div>
+                <div class="detail-row">
+                  <mat-icon>place</mat-icon>
+                  <span>{{ appointment.location || 'Location TBD' }}</span>
+                </div>
+                <div class="detail-row">
+                  <mat-icon>info</mat-icon>
+                  <span class="status-badge available">AVAILABLE</span>
+                </div>
+              </div>
+            </mat-card-content>
+            
+            <mat-card-actions>
+              <button 
+                mat-raised-button 
+                color="primary"
+                (click)="bookIndividualAppointment(appointment.appointmentId!, appointment.description || '')">
+                <mat-icon>event_available</mat-icon>
+                Book Appointment
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-header">
+          <mat-icon>groups</mat-icon>
+          <h3>My Groups</h3>
+          <span class="count-badge">{{ availableGroupAppointments.length }}</span>
+        </div>
+
+        <div *ngIf="loadingGroup" class="loading-container">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Loading group appointments...</p>
+        </div>
+
+        <div *ngIf="!loadingGroup && availableGroupAppointments.length === 0" class="no-data-container">
+          <mat-icon>event_busy</mat-icon>
+          <p>You haven't joined any groups yet.</p>
+        </div>
+
+        <div *ngIf="!loadingGroup && availableGroupAppointments.length > 0" class="cards-grid">
+          <mat-card 
+            *ngFor="let appointment of availableGroupAppointments"
+            class="appointment-card group-card" 
+            [class.full-card]="isGroupFull(appointment.groupId!)"
+            appearance="outlined">
+            <mat-card-header>
+              <mat-card-title>
+                <mat-icon>group</mat-icon>
+                {{ appointment.groupName || 'Group Appointment' }}
+              </mat-card-title>
+              <mat-card-subtitle>
+                Group ID: {{ appointment.groupId }}
+                <span class="member-badge">
+                  <mat-icon>check_circle</mat-icon> You're a member
+                </span>
+              </mat-card-subtitle>
+            </mat-card-header>
+            
+            <mat-card-content>
+              <div class="appointment-details">
+                <div class="detail-row" *ngIf="appointment.description">
+                  <mat-icon>description</mat-icon>
+                  <span>{{ appointment.description }}</span>
+                </div>
+                <mat-divider></mat-divider>
+                <div class="detail-row capacity-row">
+                  <mat-icon>people</mat-icon>
+                  <span *ngIf="!loadingGroupCapacity[appointment.groupId!]">
+                    <strong>Members:</strong>
+                    <span class="capacity-indicator" [class.full]="isGroupFull(appointment.groupId!)">
+                      {{ groupMemberCounts[appointment.groupId!] || 0 }} / {{ appointment.maxMembers || 'Unlimited' }}
+                    </span>
+                    <span class="capacity-badge"
+                          [class.full]="isGroupFull(appointment.groupId!)"
+                          [class.ready]="hasMinimumMembers(appointment.groupId!) && !isGroupFull(appointment.groupId!)">
+                      {{ isGroupFull(appointment.groupId!) ? 'FULL' :
+                         hasMinimumMembers(appointment.groupId!) ? 'READY TO BOOK' : 'NEED MORE MEMBERS' }}
+                    </span>
+                  </span>
+                  <mat-spinner *ngIf="loadingGroupCapacity[appointment.groupId!]" diameter="20"></mat-spinner>
+                </div>
+
+                <div class="detail-row" *ngIf="groupMemberCounts[appointment.groupId!] > 0">
+                  <button 
+                    mat-stroked-button 
+                    color="accent" 
+                    (click)="toggleGroupMembers(appointment.groupId!)"
+                    class="show-members-btn-inline">
+                    <mat-icon>{{ showingGroupMembers[appointment.groupId!] ? 'expand_less' : 'expand_more' }}</mat-icon>
+                    {{ showingGroupMembers[appointment.groupId!] ? 'Hide' : 'View' }} Members 
+                    ({{ groupMemberCounts[appointment.groupId!] }})
+                  </button>
+                </div>
+
+
+                <div *ngIf="showingGroupMembers[appointment.groupId!]" class="members-list-inline">
+                  <div *ngIf="loadingGroupMembers[appointment.groupId!]" class="loading-members-inline">
+                    <mat-spinner diameter="24"></mat-spinner>
+                  </div>
+                  
+                  <ng-container *ngIf="!loadingGroupMembers[appointment.groupId!] && groupMembers[appointment.groupId!] && isArray(groupMembers[appointment.groupId!]) && groupMembers[appointment.groupId!].length > 0">
+                    <div class="members-header-inline">
+                      <mat-icon>people</mat-icon>
+                      <span>Current Members</span>
+                    </div>
+                    <div *ngFor="let member of groupMembers[appointment.groupId!]; let i = index" class="member-item-inline">
+                      <span class="member-number">{{ i + 1 }}</span>
+                      <mat-icon>person</mat-icon>
+                      <span class="member-name">{{ member.memberFirstName }} {{ member.memberLastName }}</span>
+                    </div>
+                  </ng-container>
+                  
+                  <div *ngIf="!loadingGroupMembers[appointment.groupId!] && (!groupMembers[appointment.groupId!] || groupMembers[appointment.groupId!].length === 0)" class="no-members-inline">
+                    <mat-icon>info</mat-icon>
+                    <span>No members yet</span>
+                  </div>
+                </div>
+
+                <div class="detail-row" *ngIf="availableAppointmentSlots.length > 0 && !isGroupFull(appointment.groupId!)">
+                  <mat-icon>schedule</mat-icon>
+                  <div style="width: 100%;">
+                    <button 
+                      mat-stroked-button 
+                      color="primary"
+                      (click)="toggleAppointmentSelector(appointment.groupId!)"
+                      style="width: 100%; margin-top: 8px;">
+                      <mat-icon>{{ showingAppointmentSelector[appointment.groupId!] ? 'expand_less' : 'expand_more' }}</mat-icon>
+                      {{ getSelectedAppointmentText(appointment.groupId!) }}
+                    </button>
+                    
+                    <div *ngIf="showingAppointmentSelector[appointment.groupId!]" style="margin-top: 8px; border: 1px solid #e0e0e0; border-radius: 4px; padding: 8px; max-height: 150px; overflow-y: auto;">
+                      <div *ngFor="let slot of availableAppointmentSlots" 
+                           (click)="selectAppointmentForGroup(appointment.groupId!, slot)"
+                           style="padding: 8px; cursor: pointer; border-bottom: 1px solid #f0f0f0; hover: {background-color: #f5f5f5};"
+                           [style.background-color]="selectedAppointmentForGroup[appointment.groupId!]?.groupAppointmentId === slot.groupAppointmentId ? '#e3f2fd' : 'white'">
+                        <strong>{{ formatTime(slot.startTime) }} - {{ formatTime(slot.endTime) }}</strong>
+                        <div style="font-size: 12px; color: #666;">{{ slot.description }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </mat-card-content>
+            
+            <mat-card-actions>
+              <button 
+                mat-raised-button 
+                [color]="hasMinimumMembers(appointment.groupId!) && selectedAppointmentForGroup[appointment.groupId!] ? 'accent' : 'primary'"
+                [disabled]="!hasMinimumMembers(appointment.groupId!) || !selectedAppointmentForGroup[appointment.groupId!]"
+                (click)="bookGroupForAll(appointment.groupId!, appointment.groupName || '')">
+                <mat-icon>{{ hasMinimumMembers(appointment.groupId!) && selectedAppointmentForGroup[appointment.groupId!] ? 'event_available' : 'schedule' }}</mat-icon>
+                {{ !hasMinimumMembers(appointment.groupId!) ? 'Need 2+ Members to Book' : !selectedAppointmentForGroup[appointment.groupId!] ? 'Select Slot to Book' : 'Book for All Members' }}
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <mat-icon>bookmark</mat-icon>
+        <h2>My Booked Appointments</h2>
+      </div>
+      <p class="section-subtitle">Your confirmed and cancelled appointments</p>
+    </div>
+
+    <div class="section-content">
+
+      <div *ngIf="loadingBookings" class="loading-container">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading your bookings...</p>
+      </div>
+
+
+      <div *ngIf="!loadingBookings && myBookings.length === 0" class="no-data-container">
+        <mat-icon>inbox</mat-icon>
+        <p>You haven't booked any appointments yet.</p>
+        <p class="hint-text">Select an instructor above to view available slots!</p>
+      </div>
+
+      <div *ngIf="!loadingBookings && myBookings.length > 0" class="cards-grid">
+        <mat-card 
+          *ngFor="let booking of myBookings"
+          class="appointment-card booked-card"
+          [class.cancelled-card]="booking.status === 'cancelled'"
+          appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>{{ booking.bookingType === 'individual' ? 'person' : 'groups' }}</mat-icon>
+              {{ booking.bookingType === 'individual' ? 'Individual' : 'Group' }} Appointment
+            </mat-card-title>
+            <mat-card-subtitle>
+              Booking ID: #{{ booking.bookingId }}
+              <span *ngIf="booking.bookingType === 'group'" class="group-badge">
+                <mat-icon>group</mat-icon> Group Booking
+              </span>
+            </mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <div class="appointment-details">
+              <div class="detail-row">
+                <mat-icon>calendar_today</mat-icon>
+                <span>Booked: {{ formatDate(booking.bookedAt) }}</span>
+              </div>
+              <div class="detail-row" *ngIf="booking.notes">
+                <mat-icon>note</mat-icon>
+                <span>{{ booking.notes }}</span>
+              </div>
+              <div class="detail-row">
+                <mat-icon>info</mat-icon>
+                <span class="status-badge" [ngClass]="getBookingStatusColor(booking.status)">
+                  {{ booking.status.toUpperCase() }}
+                </span>
+              </div>
+              <div class="detail-row" *ngIf="booking.status === 'cancelled' && booking.cancellationReason">
+                <mat-icon>cancel</mat-icon>
+                <span class="cancellation-reason">{{ booking.cancellationReason }}</span>
+              </div>
+            </div>
+
+            <div *ngIf="booking.bookingType === 'group' && booking.groupId && booking.status === 'confirmed'" class="group-members-section">
+              <button 
+                mat-stroked-button 
+                color="primary" 
+                (click)="toggleMyGroupMembers(booking.groupId!)"
+                class="show-members-btn">
+                <mat-icon>{{ showingMyGroupMembers[booking.groupId!] ? 'expand_less' : 'expand_more' }}</mat-icon>
+                {{ showingMyGroupMembers[booking.groupId!] ? 'Hide' : 'Show' }} Group Members
+              </button>
+
+              <div *ngIf="loadingMyGroupMembers[booking.groupId!]" class="loading-members">
+                <mat-spinner diameter="30"></mat-spinner>
+              </div>
+
+              <div *ngIf="showingMyGroupMembers[booking.groupId!] && !loadingMyGroupMembers[booking.groupId!]" 
+                   class="members-list">
+                <ng-container *ngIf="myGroupMembers[booking.groupId!] && isArray(myGroupMembers[booking.groupId!]) && myGroupMembers[booking.groupId!].length > 0">
+                  <div class="members-header">
+                    <mat-icon>people</mat-icon>
+                    <span>Group Members ({{ myGroupMembers[booking.groupId!].length }})</span>
+                  </div>
+                  <div *ngFor="let member of myGroupMembers[booking.groupId!]; let i = index" class="member-item">
+                    <span class="member-number">{{ i + 1 }}</span>
+                    <mat-icon>person</mat-icon>
+                    <span class="member-name">{{ member.memberFirstName }} {{ member.memberLastName }}</span>
+                  </div>
+                </ng-container>
+                
+                <div *ngIf="!myGroupMembers[booking.groupId!] || !isArray(myGroupMembers[booking.groupId!]) || myGroupMembers[booking.groupId!].length === 0" 
+                     class="no-members">
+                  <mat-icon>info</mat-icon>
+                  <span>No members found</span>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+          
+          <mat-card-actions>
+            <button 
+              mat-button 
+              color="warn"
+              *ngIf="booking.status === 'confirmed'"
+              (click)="cancelBooking(booking.bookingId!)">
+              <mat-icon>cancel</mat-icon>
+              {{ booking.bookingType === 'group' ? 'Cancel Group Booking' : 'Cancel Booking' }}
+            </button>
+            <button 
+              mat-button 
+              disabled
+              *ngIf="booking.status === 'cancelled'">
+              <mat-icon>block</mat-icon>
+              Cancelled
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+
+</div>
